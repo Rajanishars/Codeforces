@@ -1,0 +1,70 @@
+import sys
+def solve(a, n):
+    block_count = {}
+    total_blocks = 1
+    block_count[a[0]] = 1
+    for i in range(1, n):
+        if a[i] != a[i - 1]:
+            total_blocks += 1
+            block_count[a[i]] = block_count.get(a[i], 0) + 1        
+    unique_types = len(block_count)
+    if total_blocks == unique_types:
+        return True     
+    broken_types = []
+    for key, val in block_count.items():
+        if val > 1:
+            broken_types.append(key)
+            if val > 3:
+                return False             
+    if len(broken_types) > 4:
+        return False      
+    candidates = set()
+    for target in broken_types:
+        for i in range(n):
+            if a[i] == target:
+                if i == 0 or a[i - 1] != target:
+                    candidates.add(i)
+                    if i > 0:
+                        candidates.add(i - 1)
+                if i == n - 1 or a[i + 1] != target:
+                    candidates.add(i)
+                    if i < n - 1:
+                        candidates.add(i + 1)
+    cand_list = list(candidates)
+    m = len(cand_list)
+    for i in range(m):
+        for j in range(i + 1, m):
+            idx1 = cand_list[i]
+            idx2 = cand_list[j]
+            affected_pairs = set()
+            if idx1 > 0: affected_pairs.add(idx1 - 1)
+            if idx1 < n - 1: affected_pairs.add(idx1)
+            if idx2 > 0: affected_pairs.add(idx2 - 1)
+            if idx2 < n - 1: affected_pairs.add(idx2)
+            initial_mismatches = sum(1 for p in affected_pairs if a[p] != a[p + 1])
+            a[idx1], a[idx2] = a[idx2], a[idx1]
+            final_mismatches = sum(1 for p in affected_pairs if a[p] != a[p + 1])
+            new_total_blocks = total_blocks - initial_mismatches + final_mismatches
+            a[idx1], a[idx2] = a[idx2], a[idx1]
+            if new_total_blocks == unique_types:
+                return True         
+    return False
+def main():
+    input = sys.stdin.read
+    data = input().split()
+    if not data:
+        return      
+    t = int(data[0])
+    idx = 1
+    output = []  
+    for _ in range(t):
+        n = int(data[idx])
+        a = [int(x) for x in data[idx + 1 : idx + 1 + n]]
+        idx += 1 + n  
+        if solve(a, n):
+            output.append("YES")
+        else:
+            output.append("NO")      
+    print("\n".join(output))
+if __name__ == "__main__":
+    main()
